@@ -4,11 +4,13 @@ Roqer can give the agent tools from other [MCP](https://modelcontextprotocol.io)
 servers: a program on your computer, such as one started with `npx`, or a
 server at a URL. Add them under **Settings → MCP servers**.
 
-Roqer is the MCP client. Codex, Claude Code and the Antigravity CLI never
-connect to these servers, and neither do your own `~/.claude` or `~/.codex`
-MCP settings. The agent reaches every server through one Roqer tool,
+Roqer is the MCP client. Providers do not connect directly to the servers you
+add here, and neither do your own Claude Code, Codex, Antigravity, or OpenCode
+MCP settings. The agent reaches every added server through one Roqer tool,
 `external_mcp`, so each call goes through the same approvals, cancellation and
-activity log as a Studio call, whichever provider runs the chat.
+activity log as a Studio call, whichever provider runs the chat. OpenCode also
+receives only the per-run Roqer MCP endpoint; it does not inherit its other
+configured MCP servers for a Roqer run.
 
 ## Add a server
 

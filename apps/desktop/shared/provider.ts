@@ -3,6 +3,7 @@
  *
  * `chatgpt`, `claude` and `antigravity` run on the user's own subscription
  * through the official Codex app-server, Claude Code CLI and Antigravity CLI.
+ * `opencode` runs through the user's OpenCode CLI and its configured providers.
  * `custom` runs a model on an endpoint the user configured themselves, with
  * their own key, through Roqer's own agent loop.
  *
@@ -10,10 +11,10 @@
  * exists. It is not a provider id any more, so a saved workspace that names
  * it moves to the default when it loads.
  */
-export type ProviderId = "chatgpt" | "claude" | "antigravity" | "custom";
+export type ProviderId = "chatgpt" | "claude" | "antigravity" | "opencode" | "custom";
 
 /** Every provider this build knows how to drive. */
-export const PROVIDER_IDS: readonly ProviderId[] = ["chatgpt", "claude", "antigravity", "custom"];
+export const PROVIDER_IDS: readonly ProviderId[] = ["chatgpt", "claude", "antigravity", "opencode", "custom"];
 
 /** Providers this build offers. */
 export const ENABLED_PROVIDER_IDS: readonly ProviderId[] = PROVIDER_IDS;
@@ -22,7 +23,7 @@ export const ENABLED_PROVIDER_IDS: readonly ProviderId[] = PROVIDER_IDS;
 export const DEFAULT_PROVIDER_ID: ProviderId = "chatgpt";
 
 export function isProviderId(value: unknown): value is ProviderId {
-  return value === "chatgpt" || value === "claude" || value === "antigravity" || value === "custom";
+  return value === "chatgpt" || value === "claude" || value === "antigravity" || value === "opencode" || value === "custom";
 }
 
 /** Whether this build can drive the provider. */
@@ -43,6 +44,8 @@ export function providerLabel(provider: ProviderId): string {
       return "Claude";
     case "antigravity":
       return "Antigravity";
+    case "opencode":
+      return "OpenCode";
     case "custom":
       return "Custom";
   }

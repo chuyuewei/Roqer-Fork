@@ -55,9 +55,11 @@ for both HTTP and stdio transports.
 
 ## Roqer's copy for the model
 
-Roqer runs on the user's own ChatGPT or Claude subscription, so every token it
-sends counts against that user's provider limits. The desktop runtime applies
-these rules on top of the MCP response contract:
+Roqer runs through the user's own ChatGPT, Claude, or Google account, their
+OpenCode-configured model provider, or an endpoint they configure, so model
+requests go to the account or service they chose. Token usage reporting varies
+by provider. The desktop runtime applies these rules on top of the MCP response
+contract:
 
 - **One budget per result.** `apps/desktop/runtime/studio-tools.ts` bounds each
   Studio result the model reads at 24,000 characters. Arrays are kept whole

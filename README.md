@@ -7,7 +7,7 @@
 <p align="center">
   <b>An open-source AI agent for Roblox Studio.</b><br>
   Tell it what you want, and it builds, scripts, and playtests it in your place,<br>
-  using the ChatGPT or Claude subscription you already have.
+  using your own ChatGPT, Claude, Gemini, OpenCode, or other configured model.
 </p>
 
 <p align="center">
@@ -37,7 +37,7 @@ a sword, the Scarlet Requiem, with a combo, a flash step, and three special atta
 
 ## Features
 
-- **Your own model.** ChatGPT through the Codex app, Claude through Claude Code, Gemini through the Antigravity CLI, or any OpenAI- or Anthropic-compatible endpoint, including local models.
+- **Your own model.** ChatGPT through the Codex app, Claude through Claude Code, Gemini through the Antigravity CLI, models configured in OpenCode, or any OpenAI- or Anthropic-compatible endpoint, including local models.
 - **Works in your place.** Reads and edits instances, properties, and scripts. A script edit is refused if the script changed after the agent read it, so it won't overwrite your own changes.
 - **Models in Blender.** Turn on the optional Blender integration and the agent models what parts can't make (curved shapes, detailed props, vehicle bodies), checks each model with a preview render, and uploads it into your place. It can render UI icons too.
 - **Generates textures and icons.** Turn on an image model you pay for (OpenAI's, any model on OpenRouter, or any server with OpenAI's image API) and the agent generates particle sprites, light textures, UI icons, decals and tiles. Roqer measures each picture (crisp or soft, how much is full-bright, a ring's evenness, a tile's seams), shows it on a dark ground, previews it in Studio, and uploads it when it is right.
@@ -59,7 +59,7 @@ You need:
 
 - Windows and Roblox Studio, or Linux with [Vinegar](https://vinegarhq.org) ([setup](docs/linux.md)); macOS is untested
 - [Node.js](https://nodejs.org) 20 or newer
-- a model: ChatGPT with the Codex app, Claude with [Claude Code](https://claude.com/claude-code), Gemini with the [Antigravity CLI](https://antigravity.google/product/antigravity-cli), or any OpenAI- or Anthropic-compatible endpoint
+- a model: ChatGPT with the Codex app, Claude with [Claude Code](https://claude.com/claude-code), Gemini with the [Antigravity CLI](https://antigravity.google/product/antigravity-cli), a model set up in [OpenCode](https://opencode.ai), or any OpenAI- or Anthropic-compatible endpoint
 
 ```bash
 git clone https://github.com/S4US/Roqer.git
@@ -73,10 +73,10 @@ Roqer installs its Studio plugin when it starts. Open (or restart) Roblox Studio
 
 On Linux, Studio runs through Vinegar; [Linux, through Vinegar](docs/linux.md) covers installing it and sharing your project folders with its sandbox.
 
-If you use ChatGPT, Claude or Antigravity and don't have Codex, Claude Code or the Antigravity CLI yet, open Settings in Roqer and choose Install next to your account. Roqer runs OpenAI's, Anthropic's or Google's official installer after you confirm, then you connect your subscription.
+If you use ChatGPT, Claude or Antigravity and don't have Codex, Claude Code or the Antigravity CLI yet, open Settings in Roqer and choose Install next to your account. Roqer runs OpenAI's, Anthropic's or Google's official installer after you confirm, then you connect your subscription. Install and configure OpenCode using its own instructions; Roqer reads its configured model list and does not handle OpenCode sign-in.
 ## Use the Studio tools from another AI client
 
-Roqer's Studio tools are a standalone [MCP](https://modelcontextprotocol.io) server, so you can also use them from Claude Code, Codex, Cursor, or any other MCP client, without Roqer. After building:
+Roqer's Studio tools are a standalone [MCP](https://modelcontextprotocol.io) server, so you can also use them from OpenCode, Claude Code, Codex, Cursor, or any other MCP client, without Roqer. After building:
 
 ```powershell
 claude mcp add robloxstudio -- node C:\path\to\Roqer\packages\robloxstudio-mcp\dist\index.js --auto-install-plugin --plugin-path C:\path\to\Roqer\studio-plugin\MCPPlugin.rbxmx

@@ -82,8 +82,20 @@ finds the Decal finished looks it up again.
 Roqer needs no account and no service. A run uses the provider chosen in the
 composer: the user's own ChatGPT subscription through the Codex app, their
 Claude subscription through Claude Code, their Google account through the
-Antigravity CLI (`agy`), or a model endpoint they configure in Settings. One
-run can be active across the app at a time, against one Studio place.
+Antigravity CLI (`agy`), a model configured in OpenCode, or a model endpoint
+they configure in Settings. One run can be active across the app at a time,
+against one Studio place.
+
+OpenCode uses its own provider accounts, credentials, and model configuration.
+Roqer requires OpenCode 2.2.3 or later so its built-in tool restrictions are
+available. Install and sign in with OpenCode first; Roqer lists the models
+`opencode models` reports and uses the selected `provider/model` ID for a
+headless run.
+Roqer passes its run-scoped, authenticated MCP tools to OpenCode and blocks
+OpenCode's built-in tools, project config, plugins, skills, and other MCP
+servers for that run. Each OpenCode session database is temporary and removed
+when that run ends; the durable chat remains in Roqer. Studio access and
+approvals still go through Roqer.
 
 Claude Code is started without `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`,
 even when they are set in your environment. Claude Code prefers those to the
