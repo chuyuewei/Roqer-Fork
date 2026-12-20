@@ -428,11 +428,21 @@ test("a dismissed community invite stays dismissed, and an older workspace has n
   assert.equal(normalizeWorkspace({ ...workspace, preferences: { ...older, communityInviteDismissed: "yes" } }).preferences.communityInviteDismissed, false);
 });
 
+test("OpenCode's selected model survives workspace normalization and is stored separately", () => {
+  const workspace = createInitialWorkspace();
+  const withModel = { ...workspace, preferences: { ...workspace.preferences, ...modelPreference("opencode", "anthropic/claude-sonnet-5-5") } };
+  const restored = normalizeWorkspace(JSON.parse(JSON.stringify(withModel)));
+  assert.equal(selectedModelId(restored.preferences, "opencode"), "anthropic/claude-sonnet-5-5");
+  assert.equal(selectedModelId(restored.preferences, "claude"), null);
+});
+
 test("every provider is offered and the retired hosted gateway moves to the default", () => {
   assert.equal(isProviderId("claude"), true);
   assert.equal(isEnabledProvider("claude"), true);
   assert.equal(isEnabledProvider("chatgpt"), true);
   assert.equal(isEnabledProvider("antigravity"), true);
+  assert.equal(isProviderId("opencode"), true);
+  assert.equal(isEnabledProvider("opencode"), true);
   // The retired hosted gateway is no longer a provider at all.
   assert.equal(isProviderId("workbench"), false);
   assert.equal(isEnabledProvider("workbench"), false);

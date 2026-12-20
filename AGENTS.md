@@ -1,4 +1,4 @@
-﻿# Roblox MCP Engineering Guide
+# Roblox MCP Engineering Guide
 
 ## Purpose
 
@@ -10,9 +10,10 @@ This open-source monorepo contains two connected products:
 
 Roqer is a harness with no account and no hosted service: runs are driven by
 the user's own ChatGPT or Claude subscription through the official Codex or
-Claude Code client on their machine, or by a model endpoint the user configures
-with their own key (the `custom` provider, driven by Roqer's own agent loop in
-the desktop). Nothing Roqer does depends on a server the project runs.
+Claude Code client, their Google account through the Antigravity CLI, a model
+configured in OpenCode, or a model endpoint they configure with their own key
+(the `custom` provider, driven by Roqer's own agent loop in the desktop).
+Nothing Roqer does depends on a server the project runs.
 
 Build them as one system. The MCP owns Roblox and Studio capabilities. Roqer
 owns the user-facing agent experience, approvals, persistence, and presentation.

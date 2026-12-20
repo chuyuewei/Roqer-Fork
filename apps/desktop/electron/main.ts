@@ -110,6 +110,8 @@ import { AntigravityClient, ANTIGRAVITY_SIGN_IN_HOSTS } from "../runtime/antigra
 import { resolveAntigravityExecutable } from "../runtime/antigravity-executable";
 import { AntigravityLimitsTracker } from "../runtime/antigravity-limits";
 import { createAntigravityPlanner, type AntigravitySession } from "../runtime/antigravity-planner";
+import { OpenCodeClient } from "../runtime/opencode-cli";
+import { createOpenCodePlanner } from "../runtime/opencode-planner";
 import { ProviderSessionStore } from "../runtime/provider-sessions";
 import { CodexAppServerClient } from "../runtime/codex-app-server";
 import { CodexLimitsTracker } from "../runtime/codex-limits";
@@ -320,6 +322,7 @@ let claudeLimits: ClaudeLimitsTracker | null = null;
 let claudeCode: ClaudeCodeClient | null = null;
 let antigravityLimits: AntigravityLimitsTracker | null = null;
 let antigravityCli: AntigravityClient | null = null;
+let openCodeCli: OpenCodeClient | null = null;
 const clientInstalls = new ClientInstallRunner();
 /** Dictation's transcribing process, stopped with the application; null until the application is ready. */
 let dictation: { stop: () => void } | null = null;
@@ -1428,6 +1431,11 @@ function antigravityPlanLimits(): AntigravityLimitsTracker {
   return antigravityLimits;
 }
 
+function openCodeProvider(): OpenCodeClient {
+  openCodeCli ??= new OpenCodeClient();
+  return openCodeCli;
+}
+
 /**
  * Sign-in hosts a provider CLI is allowed to send the user to. A vendor tool
  * that returns anything else is not opened: the address comes from a child
@@ -1437,6 +1445,7 @@ const SIGN_IN_HOSTS: Record<ProviderId, readonly string[]> = {
   chatgpt: ["chatgpt.com", "auth.openai.com"],
   claude: ["claude.com", "claude.ai", "console.anthropic.com", "platform.claude.com"],
   antigravity: ANTIGRAVITY_SIGN_IN_HOSTS,
+  opencode: [],
   // Custom connections are configured in Settings; nothing is signed in to.
   custom: [],
 };
@@ -1458,6 +1467,8 @@ async function readProviderStatus(provider: ProviderId): Promise<ProviderStatus>
       return claudeProvider().getStatus();
     case "antigravity":
       return antigravityProvider().getStatus();
+    case "opencode":
+      return openCodeProvider().getStatus();
     case "chatgpt":
       return chatGptProvider().getChatGptStatus();
   }
@@ -1471,6 +1482,8 @@ async function readProviderCatalog(provider: ProviderId): Promise<ProviderModelC
       return claudeProvider().listModels();
     case "antigravity":
       return antigravityProvider().listModels();
+    case "opencode":
+      return openCodeProvider().listModels();
     case "chatgpt":
       return chatGptProvider().listChatGptModels();
   }
@@ -1525,6 +1538,9 @@ async function loginProvider(event: IpcMainInvokeEvent, value: unknown): Promise
   const provider = providerArgument(value);
   if (!provider) return { ok: false, message: "Unknown provider." };
   const label = providerLabel(provider);
+  if (provider === "opencode") {
+    return { ok: false, message: "OpenCode manages provider sign-in itself. Connect an account and choose a model in OpenCode, then check again here." };
+  }
 
   try {
     // The user may have signed in from another Antigravity app since the last
@@ -2170,6 +2186,20 @@ function plannerFor(
         void appLog().write("[claude] Claude Code refused --thinking-display; running without reasoning summaries");
         void readClientVersion("claude").then((version) => { thinkingDisplayRefusedBy = version; });
       },
+    });
+  }
+  if (request.provider === "opencode") {
+    return createOpenCodePlanner({
+      launcher: openCodeProvider(),
+      cwd,
+      model: request.model!,
+      ...(modelName === undefined ? {} : { modelName }),
+      agent: agentRuntime.definition,
+      skillLibrary: agentRuntime.skillLibrary,
+      blender,
+      referenceClips,
+      externalMcp,
+      imageGeneration,
     });
   }
   if (request.provider === "antigravity") {

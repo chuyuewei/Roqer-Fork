@@ -23,10 +23,10 @@ differences this page lists.
   ```
 
 - **[Node.js](https://nodejs.org) 20 or newer**, and a model: ChatGPT with the
-  Codex CLI, Claude with Claude Code, Gemini with the Antigravity CLI, or any
-  OpenAI- or Anthropic-compatible endpoint. Roqer's **Install** button in
-  Settings is Windows-only; on Linux install the CLI you use yourself, the way
-  its own instructions describe.
+  Codex CLI, Claude with Claude Code, Gemini with the Antigravity CLI, a model
+  configured in OpenCode, or any OpenAI- or Anthropic-compatible endpoint.
+  Roqer's **Install** button in Settings is Windows-only; on Linux install the
+  CLI you use yourself, the way its own instructions describe.
 
 Then build and start Roqer as the [README](../README.md) describes. It installs
 its Studio plugin into the Wine prefix Vinegar runs Studio in:
