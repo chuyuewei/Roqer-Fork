@@ -331,6 +331,10 @@ function AccountRow({ provider, onChanged }: { provider: ProviderId; onChanged: 
   const [signingOut, setSigningOut] = useState(false);
   /** Why the last sign-out did not happen; null when there is nothing to say. */
   const [signOutError, setSignOutError] = useState<string | null>(null);
+  // Parent renders may replace this callback; keep that from restarting every
+  // provider row's polling effect after a manual check.
+  const onChangedRef = useRef(onChanged);
+  onChangedRef.current = onChanged;
   /** What the row says while a sign-in is open in the browser; null when none is. */
   const [waitingMessage, setWaitingMessage] = useState<string | null>(null);
   /** Bumped when a sign-in is cancelled, replaced, or settled by a pasted code, so an older wait cannot touch the row. */
@@ -345,7 +349,7 @@ function AccountRow({ provider, onChanged }: { provider: ProviderId; onChanged: 
         const next = await getProviderStatus(provider, forceRefresh);
         setStatus(next);
         // A manual check also refreshes the composer’s catalog immediately.
-        if (forceRefresh) onChanged();
+        if (forceRefresh) onChangedRef.current();
         // Usage belongs to a signed-in account; without one there is nothing to show.
         if (next.kind === "signed-in") {
           try {
@@ -369,7 +373,7 @@ function AccountRow({ provider, onChanged }: { provider: ProviderId; onChanged: 
     })();
     refreshInFlight.current = request;
     return request;
-  }, [name, onChanged, provider]);
+  }, [name, provider]);
 
   useEffect(() => {
     void refresh();
