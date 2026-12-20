@@ -319,7 +319,7 @@ const SIGN_OUT_PROVIDERS: ReadonlySet<ProviderId> = new Set(["chatgpt", "claude"
  */
 function AccountRow({ provider, onChanged }: { provider: ProviderId; onChanged: () => void }) {
   const [status, setStatus] = useState<ProviderStatus>({ kind: "checking", message: "Checking…" });
-  const [refreshing, setRefreshing] = useState(false);
+  const [manualChecking, setManualChecking] = useState(false);
   const refreshInFlight = useRef<Promise<void> | null>(null);
   const [pending, setPending] = useState(false);
   const [awaitingCode, setAwaitingCode] = useState(false);
@@ -342,10 +342,14 @@ function AccountRow({ provider, onChanged }: { provider: ProviderId; onChanged: 
   const name = providerLabel(provider);
 
   const refresh = useCallback((forceRefresh = false) => {
-    if (refreshInFlight.current !== null) return refreshInFlight.current;
-    setRefreshing(true);
-    const request = (async () => {
+    const previous = refreshInFlight.current;
+    if (previous !== null && !forceRefresh) return previous;
+    if (forceRefresh) setManualChecking(true);
+    const request = Promise.resolve().then(async () => {
       try {
+        // A forced user check waits for an automatic lookup already in progress,
+        // then makes its own fresh request instead of silently joining the old one.
+        if (previous !== null) await previous;
         const next = await getProviderStatus(provider, forceRefresh);
         setStatus(next);
         // A manual check also refreshes the composer’s catalog immediately.
@@ -367,10 +371,10 @@ function AccountRow({ provider, onChanged }: { provider: ProviderId; onChanged: 
         });
         setLimits(NO_LIMITS);
       } finally {
-        refreshInFlight.current = null;
-        setRefreshing(false);
+        if (refreshInFlight.current === request) refreshInFlight.current = null;
+        if (forceRefresh) setManualChecking(false);
       }
-    })();
+    });
     refreshInFlight.current = request;
     return request;
   }, [name, provider]);
@@ -488,7 +492,7 @@ function AccountRow({ provider, onChanged }: { provider: ProviderId; onChanged: 
         </>
         : canCheckOnly
           ? <>
-            <button type="button" className="small-button" disabled={refreshing || installing || signingOut} onClick={() => void refresh(true)}>{refreshing ? "Checking…" : "Check"}</button>
+            <button type="button" className="small-button" disabled={manualChecking || installing || signingOut} onClick={() => void refresh(true)}>{manualChecking ? "Checking…" : "Check"}</button>
             {signedIn && SIGN_OUT_PROVIDERS.has(provider) && <button type="button" className="small-button" disabled={signingOut} onClick={() => void signOut()}>{signingOut ? "Signing out…" : "Sign out"}</button>}
           </>
           : <button type="button" className="small-button" disabled={pending || status.kind === "checking"} onClick={() => void connect()}>{pending ? "Opening…" : "Connect"}</button>}
