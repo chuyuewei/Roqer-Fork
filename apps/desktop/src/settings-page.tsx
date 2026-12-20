@@ -344,6 +344,8 @@ function AccountRow({ provider, onChanged }: { provider: ProviderId; onChanged: 
       try {
         const next = await getProviderStatus(provider, forceRefresh);
         setStatus(next);
+        // A manual check also refreshes the composer’s catalog immediately.
+        if (forceRefresh) onChanged();
         // Usage belongs to a signed-in account; without one there is nothing to show.
         if (next.kind === "signed-in") {
           try {
@@ -367,7 +369,7 @@ function AccountRow({ provider, onChanged }: { provider: ProviderId; onChanged: 
     })();
     refreshInFlight.current = request;
     return request;
-  }, [name, provider]);
+  }, [name, onChanged, provider]);
 
   useEffect(() => {
     void refresh();

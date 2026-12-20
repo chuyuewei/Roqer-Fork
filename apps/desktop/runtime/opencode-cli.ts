@@ -227,7 +227,10 @@ export class OpenCodeClient {
       if (forceRefresh) this.cachedCatalog = null;
       const catalog = await this.listModels();
       return catalog.models.length > 0
-        ? { kind: "signed-in", message: "OpenCode is ready. Provider accounts and credentials are managed by OpenCode." }
+        ? {
+          kind: "signed-in",
+          message: `OpenCode is ready. Found ${catalog.models.length} configured model${catalog.models.length === 1 ? "" : "s"}. Provider accounts and credentials are managed by OpenCode.`,
+        }
         : { kind: "signed-out", message: catalog.message ?? "Connect a model provider in OpenCode." };
     } catch (error) {
       if (error instanceof ClientNotInstalledError) return { kind: "not-installed", message: error.message };

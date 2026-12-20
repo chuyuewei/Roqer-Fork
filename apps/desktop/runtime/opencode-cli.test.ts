@@ -104,7 +104,9 @@ test("a manual OpenCode status check bypasses the short-lived model cache", asyn
     },
   });
 
-  assert.equal((await client.getStatus()).kind, "signed-in");
+  const firstStatus = await client.getStatus();
+  assert.equal(firstStatus.kind, "signed-in");
+  assert.match(firstStatus.message, /Found 1 configured model\./);
   assert.equal((await client.getStatus()).kind, "signed-in");
   assert.equal(catalogReads, 1);
   assert.equal((await client.getStatus(true)).kind, "signed-in");
