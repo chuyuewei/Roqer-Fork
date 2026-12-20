@@ -111,6 +111,7 @@ import { resolveAntigravityExecutable } from "../runtime/antigravity-executable"
 import { AntigravityLimitsTracker } from "../runtime/antigravity-limits";
 import { createAntigravityPlanner, type AntigravitySession } from "../runtime/antigravity-planner";
 import { OpenCodeClient } from "../runtime/opencode-cli";
+import { openOpenCodeDesktop } from "../runtime/opencode-desktop";
 import { createOpenCodePlanner } from "../runtime/opencode-planner";
 import { ProviderSessionStore } from "../runtime/provider-sessions";
 import { CodexAppServerClient } from "../runtime/codex-app-server";
@@ -1540,7 +1541,12 @@ async function loginProvider(event: IpcMainInvokeEvent, value: unknown): Promise
   if (!provider) return { ok: false, message: "Unknown provider." };
   const label = providerLabel(provider);
   if (provider === "opencode") {
-    return { ok: false, message: "OpenCode manages provider sign-in itself. Connect an account and choose a model in OpenCode, then check again here." };
+    try {
+      await openOpenCodeDesktop({ openPath: shell.openPath });
+      return { ok: true, message: "OpenCode Desktop is open. Sign in and choose a model there, then return here and select Check." };
+    } catch (error) {
+      return { ok: false, message: error instanceof Error ? error.message : "OpenCode Desktop could not be opened." };
+    }
   }
 
   try {

@@ -4,7 +4,8 @@
  * `chatgpt`, `claude` and `antigravity` run on the user's own subscription
  * through the official Codex app-server, Claude Code CLI and Antigravity CLI.
  * `opencode` runs through the user's OpenCode CLI (including the CLI bundled
- * with OpenCode Desktop) and its configured providers.
+ * with OpenCode Desktop) and its configured providers. Connect opens the
+ * Desktop app so the user can sign in and choose a model there.
  * `custom` runs a model on an endpoint the user configured themselves, with
  * their own key, through Roqer's own agent loop.
  *

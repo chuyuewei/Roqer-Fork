@@ -337,6 +337,8 @@ function AccountRow({ provider, onChanged }: { provider: ProviderId; onChanged: 
   onChangedRef.current = onChanged;
   /** What the row says while a sign-in is open in the browser; null when none is. */
   const [waitingMessage, setWaitingMessage] = useState<string | null>(null);
+  /** OpenCode Desktop launches outside Roqer and finishes setup there. */
+  const [connectNotice, setConnectNotice] = useState<string | null>(null);
   /** Bumped when a sign-in is cancelled, replaced, or settled by a pasted code, so an older wait cannot touch the row. */
   const loginAttempt = useRef(0);
   const name = providerLabel(provider);
@@ -344,7 +346,10 @@ function AccountRow({ provider, onChanged }: { provider: ProviderId; onChanged: 
   const refresh = useCallback((forceRefresh = false) => {
     const previous = refreshInFlight.current;
     if (previous !== null && !forceRefresh) return previous;
-    if (forceRefresh) setManualChecking(true);
+    if (forceRefresh) {
+      setManualChecking(true);
+      setConnectNotice(null);
+    }
     const request = Promise.resolve().then(async () => {
       try {
         // A forced user check waits for an automatic lookup already in progress,
@@ -389,10 +394,15 @@ function AccountRow({ provider, onChanged }: { provider: ProviderId; onChanged: 
     setPending(true);
     setCodeError(null);
     setSignOutError(null);
+    setConnectNotice(null);
     const result = await loginProvider(provider);
     setPending(false);
     if (!result.ok) {
       setStatus({ kind: "unavailable", message: result.message });
+      return;
+    }
+    if (provider === "opencode") {
+      setConnectNotice(result.message);
       return;
     }
     setAwaitingCode(result.awaitingCode === true);
@@ -473,13 +483,13 @@ function AccountRow({ provider, onChanged }: { provider: ProviderId; onChanged: 
 
   const signedIn = status.kind === "signed-in";
   // Signing in needs the client, so without it the row can only look again.
-  // OpenCode handles its own provider sign-in; Roqer can only report readiness.
+  // OpenCode signs in inside its own app; Roqer launches Desktop and checks CLI readiness.
   const canCheckOnly = provider === "opencode" || signedIn || status.kind === "not-installed";
   const client = ACCOUNT_CLIENTS[provider];
   const installable = status.kind === "not-installed" && status.installable === true;
-  const detail = !signedIn && installing
+  const detail = connectNotice ?? (!signedIn && installing
     ? `Installing ${client ?? name}… This can take a few minutes.`
-    : !signedIn && waitingMessage !== null ? waitingMessage : accountDetail(status, client);
+    : !signedIn && waitingMessage !== null ? waitingMessage : accountDetail(status, client));
   const usage = signedIn ? planUsageView(limits, USAGE_SCOPES[provider] ?? name, Date.now()) : null;
 
   return <>
@@ -493,6 +503,7 @@ function AccountRow({ provider, onChanged }: { provider: ProviderId; onChanged: 
         : canCheckOnly
           ? <>
             <button type="button" className="small-button" disabled={manualChecking || installing || signingOut} onClick={() => void refresh(true)}>{manualChecking ? "Checking…" : "Check"}</button>
+            {provider === "opencode" && <button type="button" className="small-button" disabled={pending || installing} onClick={() => void connect()}>{pending ? "Opening…" : "Connect"}</button>}
             {signedIn && SIGN_OUT_PROVIDERS.has(provider) && <button type="button" className="small-button" disabled={signingOut} onClick={() => void signOut()}>{signingOut ? "Signing out…" : "Sign out"}</button>}
           </>
           : <button type="button" className="small-button" disabled={pending || status.kind === "checking"} onClick={() => void connect()}>{pending ? "Opening…" : "Connect"}</button>}

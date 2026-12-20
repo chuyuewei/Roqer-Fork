@@ -88,11 +88,12 @@ against one Studio place.
 
 OpenCode uses its own provider accounts, credentials, and model configuration.
 Roqer requires OpenCode 2.2.3 or later so its built-in tool restrictions are
-available. Install and sign in with OpenCode first. Roqer works with either
-the standalone CLI or the official Desktop app; when the CLI is not on `PATH`,
-Roqer looks for the CLI bundled in the Desktop installation. It lists the models
-`opencode models` reports and uses the selected `provider/model` ID for a
-headless run.
+available. In Settings → Models → Accounts, select **Connect** on the OpenCode
+row to open OpenCode Desktop. Sign in and choose a model in Desktop, then return
+to Roqer and select **Check**. Roqer works with either the standalone CLI or the
+official Desktop app; when the CLI is not on `PATH`, Roqer looks for the CLI
+bundled in the Desktop installation. It lists the models `opencode models`
+reports and uses the selected `provider/model` ID for a headless run.
 Roqer passes its run-scoped, authenticated MCP tools to OpenCode and blocks
 OpenCode's built-in tools, project config, plugins, skills, and other MCP
 servers for that run. Each OpenCode session database is temporary and removed
