@@ -319,6 +319,8 @@ const SIGN_OUT_PROVIDERS: ReadonlySet<ProviderId> = new Set(["chatgpt", "claude"
  */
 function AccountRow({ provider, onChanged }: { provider: ProviderId; onChanged: () => void }) {
   const [status, setStatus] = useState<ProviderStatus>({ kind: "checking", message: "Checking…" });
+  const [refreshing, setRefreshing] = useState(false);
+  const refreshInFlight = useRef<Promise<void> | null>(null);
   const [pending, setPending] = useState(false);
   const [awaitingCode, setAwaitingCode] = useState(false);
   const [code, setCode] = useState("");
@@ -335,12 +337,37 @@ function AccountRow({ provider, onChanged }: { provider: ProviderId; onChanged: 
   const loginAttempt = useRef(0);
   const name = providerLabel(provider);
 
-  const refresh = useCallback(async () => {
-    const next = await getProviderStatus(provider);
-    setStatus(next);
-    // Usage belongs to a signed-in account; without one there is nothing to show.
-    setLimits(next.kind === "signed-in" ? await getProviderLimits(provider) : NO_LIMITS);
-  }, [provider]);
+  const refresh = useCallback((forceRefresh = false) => {
+    if (refreshInFlight.current !== null) return refreshInFlight.current;
+    setRefreshing(true);
+    const request = (async () => {
+      try {
+        const next = await getProviderStatus(provider, forceRefresh);
+        setStatus(next);
+        // Usage belongs to a signed-in account; without one there is nothing to show.
+        if (next.kind === "signed-in") {
+          try {
+            setLimits(await getProviderLimits(provider));
+          } catch {
+            setLimits(NO_LIMITS);
+          }
+        } else {
+          setLimits(NO_LIMITS);
+        }
+      } catch (error) {
+        setStatus({
+          kind: "unavailable",
+          message: error instanceof Error ? error.message : `Could not check ${name}. Try again.`,
+        });
+        setLimits(NO_LIMITS);
+      } finally {
+        refreshInFlight.current = null;
+        setRefreshing(false);
+      }
+    })();
+    refreshInFlight.current = request;
+    return request;
+  }, [name, provider]);
 
   useEffect(() => {
     void refresh();
@@ -455,7 +482,7 @@ function AccountRow({ provider, onChanged }: { provider: ProviderId; onChanged: 
         </>
         : canCheckOnly
           ? <>
-            <button type="button" className="small-button" disabled={installing || signingOut} onClick={() => void refresh()}>Check</button>
+            <button type="button" className="small-button" disabled={refreshing || installing || signingOut} onClick={() => void refresh(true)}>{refreshing ? "Checking…" : "Check"}</button>
             {signedIn && SIGN_OUT_PROVIDERS.has(provider) && <button type="button" className="small-button" disabled={signingOut} onClick={() => void signOut()}>{signingOut ? "Signing out…" : "Sign out"}</button>}
           </>
           : <button type="button" className="small-button" disabled={pending || status.kind === "checking"} onClick={() => void connect()}>{pending ? "Opening…" : "Connect"}</button>}

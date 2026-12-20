@@ -92,6 +92,25 @@ test("the launched CLI gets a run-only MCP configuration without putting its bea
   assert.ok(!captured.args.includes("ephemeral-bearer"));
 });
 
+test("a manual OpenCode status check bypasses the short-lived model cache", async () => {
+  let catalogReads = 0;
+  const client = new OpenCodeClient({
+    executable: "/opt/opencode",
+    version: "2.2.3",
+    spawnProcess: (_executable, args) => {
+      if (args[0] === "models") catalogReads += 1;
+      const output = args[0] === "models" ? "anthropic/claude-sonnet-5-5" : "2.2.3";
+      return spawn(process.execPath, ["-e", `process.stdout.write(${JSON.stringify(output)})`], { stdio: ["pipe", "pipe", "pipe"] });
+    },
+  });
+
+  assert.equal((await client.getStatus()).kind, "signed-in");
+  assert.equal((await client.getStatus()).kind, "signed-in");
+  assert.equal(catalogReads, 1);
+  assert.equal((await client.getStatus(true)).kind, "signed-in");
+  assert.equal(catalogReads, 2);
+});
+
 test("OpenCode refuses to launch when its version cannot enforce the tool restrictions", async () => {
   const client = new OpenCodeClient({ executable: "/opt/opencode", version: "1.9.0" });
   await assert.rejects(client.launch([], {

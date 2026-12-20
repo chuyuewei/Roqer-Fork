@@ -1455,7 +1455,7 @@ function providerArgument(value: unknown): ProviderId | null {
   return isEnabledProvider(value) ? value : null;
 }
 
-async function readProviderStatus(provider: ProviderId): Promise<ProviderStatus> {
+async function readProviderStatus(provider: ProviderId, forceRefresh = false): Promise<ProviderStatus> {
   switch (provider) {
     case "custom":
       try {
@@ -1468,7 +1468,7 @@ async function readProviderStatus(provider: ProviderId): Promise<ProviderStatus>
     case "antigravity":
       return antigravityProvider().getStatus();
     case "opencode":
-      return openCodeProvider().getStatus();
+      return openCodeProvider().getStatus(forceRefresh);
     case "chatgpt":
       return chatGptProvider().getChatGptStatus();
   }
@@ -1504,11 +1504,12 @@ async function readClientVersion(provider: ProviderId): Promise<string | null> {
   return null;
 }
 
-async function getProviderStatus(event: IpcMainInvokeEvent, value: unknown): Promise<ProviderStatus> {
+async function getProviderStatus(event: IpcMainInvokeEvent, value: unknown, forceRefreshValue?: unknown): Promise<ProviderStatus> {
   if (!isTrusted(event.sender)) return { kind: "unavailable", message: "This window may not access providers." };
   const provider = providerArgument(value);
   if (!provider) return { kind: "unavailable", message: "Unknown provider." };
-  const [status, clientVersion] = await Promise.all([readProviderStatus(provider), readClientVersion(provider)]);
+  const forceRefresh = provider === "opencode" && forceRefreshValue === true;
+  const [status, clientVersion] = await Promise.all([readProviderStatus(provider, forceRefresh), readClientVersion(provider)]);
   // Whether an install can be offered is decided here, where it would run.
   if (status.kind === "not-installed") {
     return clientInstallSupported() && clientInstallerFor(provider) !== null ? { ...status, installable: true } : status;

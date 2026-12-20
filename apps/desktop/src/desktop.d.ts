@@ -23,7 +23,7 @@ import type { AssetInsertRequest, AssetLedgerResult, AssetThumbnailRequest, Asse
 import type { ClipSelection } from "../shared/reference-clip";
 
 type ProviderConnector = {
-  status(): Promise<ProviderStatus>;
+  status(forceRefresh?: boolean): Promise<ProviderStatus>;
   login(): Promise<ProviderLoginResult>;
   submitCode(code: string): Promise<ProviderLoginResult>;
   waitForLogin(): Promise<ProviderLoginResult>;

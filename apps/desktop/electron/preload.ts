@@ -117,8 +117,8 @@ const runs = {
 function connector(provider: ProviderId) {
   const label = providerLabel(provider);
   return {
-    status: async (): Promise<ProviderStatus> => {
-      const value: unknown = await ipcRenderer.invoke("provider:status", provider);
+    status: async (forceRefresh = false): Promise<ProviderStatus> => {
+      const value: unknown = await ipcRenderer.invoke("provider:status", provider, forceRefresh);
       return isProviderStatus(value)
         ? value
         : { kind: "unavailable", message: `The ${label} provider returned an invalid status.` };

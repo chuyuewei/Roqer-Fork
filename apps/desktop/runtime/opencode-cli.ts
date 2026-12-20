@@ -221,9 +221,10 @@ export class OpenCodeClient {
     return catalog;
   }
 
-  async getStatus(): Promise<ProviderStatus> {
+  async getStatus(forceRefresh = false): Promise<ProviderStatus> {
     try {
       await this.executablePath();
+      if (forceRefresh) this.cachedCatalog = null;
       const catalog = await this.listModels();
       return catalog.models.length > 0
         ? { kind: "signed-in", message: "OpenCode is ready. Provider accounts and credentials are managed by OpenCode." }

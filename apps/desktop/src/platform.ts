@@ -299,10 +299,10 @@ export async function compactChat(projectId: string, chatId: string): Promise<{ 
   return bridge.compactModel(projectId, chatId);
 }
 
-export async function getProviderStatus(provider: ProviderId): Promise<ProviderStatus> {
+export async function getProviderStatus(provider: ProviderId, forceRefresh = false): Promise<ProviderStatus> {
   const bridge = connector(provider);
   if (!bridge) return { kind: "unavailable", message: `${providerLabel(provider)} needs the desktop app.` };
-  return bridge.status();
+  return bridge.status(forceRefresh);
 }
 
 export async function loginProvider(provider: ProviderId): Promise<ProviderLoginResult> {
