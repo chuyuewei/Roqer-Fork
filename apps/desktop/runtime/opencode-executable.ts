@@ -7,6 +7,8 @@ export type OpenCodeExecutableLookupOptions = {
   executable?: string;
   env?: NodeJS.ProcessEnv;
   platform?: NodeJS.Platform;
+  /** Injected in tests so platform-specific install locations can be checked on any host. */
+  fileExists?: (candidate: string) => Promise<boolean>;
 };
 
 async function isFile(candidate: string): Promise<boolean> {
@@ -30,8 +32,8 @@ export async function resolveOpenCodeExecutable(options: OpenCodeExecutableLooku
   const candidates = (env.PATH ?? "").split(delimiter).filter(Boolean).flatMap((directory) =>
     names.map((name) => join(directory.replace(/^"|"$/g, ""), name)));
   const homeDirectory = env.HOME ?? env.USERPROFILE;
+  const home = platform === "win32" ? path.win32 : path.posix;
   if (homeDirectory) {
-    const home = platform === "win32" ? path.win32 : path.posix;
     candidates.push(...(platform === "win32"
       ? [
         home.join(homeDirectory, ".opencode", "bin", "opencode.exe"),
@@ -39,6 +41,22 @@ export async function resolveOpenCodeExecutable(options: OpenCodeExecutableLooku
       ]
       : [home.join(homeDirectory, ".opencode", "bin", "opencode"), home.join(homeDirectory, ".local", "bin", "opencode")]));
   }
-  for (const candidate of candidates) if (await isFile(candidate)) return candidate;
-  throw new ClientNotInstalledError("OpenCode CLI was not found. Install it from opencode.ai, or set WORKBENCH_OPENCODE_EXECUTABLE to the executable path.");
+
+  // OpenCode Desktop bundles the same CLI that its app uses. It is not always
+  // added to PATH (notably on Windows), so discover the packaged binary too.
+  const desktopNames = ["OpenCode", "OpenCode Beta", "OpenCode Dev"];
+  if (platform === "win32" && env.LOCALAPPDATA) {
+    candidates.push(...desktopNames.map((name) => home.join(env.LOCALAPPDATA!, "Programs", name, "resources", "opencode-cli.exe")));
+  } else if (platform === "darwin") {
+    for (const name of desktopNames) {
+      candidates.push(home.join("/Applications", `${name}.app`, "Contents", "Resources", "opencode-cli"));
+      if (homeDirectory) candidates.push(home.join(homeDirectory, "Applications", `${name}.app`, "Contents", "Resources", "opencode-cli"));
+    }
+  } else if (platform === "linux") {
+    candidates.push(...desktopNames.map((name) => home.join("/opt", name, "resources", "opencode-cli")));
+  }
+
+  const fileExists = options.fileExists ?? isFile;
+  for (const candidate of candidates) if (await fileExists(candidate)) return candidate;
+  throw new ClientNotInstalledError("OpenCode CLI or Desktop app was not found. Install OpenCode from opencode.ai, or set WORKBENCH_OPENCODE_EXECUTABLE to the executable path.");
 }

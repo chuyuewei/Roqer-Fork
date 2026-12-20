@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { spawn } from "node:child_process";
+import path from "node:path";
 
 import { OpenCodeClient, openCodeEnvironment, openCodeRunConfig, parseOpenCodeModels, parseOpenCodeVersion } from "./opencode-cli";
 import { resolveOpenCodeExecutable } from "./opencode-executable";
@@ -121,10 +122,19 @@ test("OpenCode refuses to launch when its version cannot enforce the tool restri
   }), /requires OpenCode 2\.2\.3 or later/);
 });
 
+test("OpenCode Desktop's bundled CLI is detected on Windows without a PATH entry", async () => {
+  const bundled = path.win32.join("C:\\Users\\test\\AppData\\Local", "Programs", "OpenCode", "resources", "opencode-cli.exe");
+  assert.equal(await resolveOpenCodeExecutable({
+    platform: "win32",
+    env: { LOCALAPPDATA: "C:\\Users\\test\\AppData\\Local" },
+    fileExists: async (candidate) => candidate === bundled,
+  }), bundled);
+});
+
 test("OpenCode executable resolution accepts an explicit binary override and reports a missing CLI", async () => {
   assert.equal(await resolveOpenCodeExecutable({ executable: "/opt/opencode" }), "/opt/opencode");
   await assert.rejects(
     resolveOpenCodeExecutable({ env: { PATH: "/no-such-directory", HOME: "/no-such-home" }, platform: "linux" }),
-    /OpenCode CLI was not found/,
+    /OpenCode CLI or Desktop app was not found/,
   );
 });

@@ -52,7 +52,7 @@ const SECTIONS: ReadonlyArray<{ id: SettingsSectionId; label: string; icon: Luci
 const ACCOUNT_PROVIDERS = ENABLED_PROVIDER_IDS.filter((provider) => provider !== "custom");
 
 const ACCOUNT_CLIENTS: Partial<Record<ProviderId, string>> = {
-  chatgpt: "Codex", claude: "Claude Code", antigravity: "Antigravity CLI", opencode: "OpenCode CLI",
+  chatgpt: "Codex", claude: "Claude Code", antigravity: "Antigravity CLI", opencode: "OpenCode Desktop or CLI",
 };
 
 /** The keys that send a message while Enter starts a new line, as this platform names them. */
